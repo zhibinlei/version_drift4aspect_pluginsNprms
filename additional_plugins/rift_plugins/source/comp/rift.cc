@@ -19,7 +19,7 @@
  */
 
 
-#include </home/bbpdneu1/software/plugin/include/comp/rift.h>
+#include <comp/rift.h>
 #include <aspect/postprocess/interface.h>
 #include <aspect/geometry_model/box.h>
 #include <aspect/geometry_model/chunk.h>

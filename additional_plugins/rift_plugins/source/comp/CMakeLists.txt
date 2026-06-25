@@ -46,7 +46,16 @@ DEAL_II_INITIALIZE_CACHED_VARIABLES()
 SET(TARGET "my_plugin")
 PROJECT(${TARGET})
 
-ADD_LIBRARY(${TARGET} SHARED rift.cc lithosphere_rift.cc /home/bbpdneu1/software/pluginp3/source/temp/lithosphere_rift.cc
-/home/bbpdneu1/software/pluginp3/source/geom/lithosphere_rift.cc
+# Local plugin headers live in rift_plugins/include/{comp,temp,geom}/ ; this
+# source dir is rift_plugins/source/comp, so the include root is ../../include.
+INCLUDE_DIRECTORIES(${CMAKE_CURRENT_SOURCE_DIR}/../../include)
+
+# All four translation units compiled into one shared library (relative paths,
+# rewritten from the original author's absolute /home/bbpdneu1/... paths).
+ADD_LIBRARY(${TARGET} SHARED
+  rift.cc
+  lithosphere_rift.cc
+  ${CMAKE_CURRENT_SOURCE_DIR}/../temp/lithosphere_rift.cc
+  ${CMAKE_CURRENT_SOURCE_DIR}/../geom/lithosphere_rift.cc
 )
 ASPECT_SETUP_PLUGIN(${TARGET})

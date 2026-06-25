@@ -19,8 +19,8 @@
 */
 
 
-#include </home/bbpdneu1/software/plugin/include/comp/lithosphere_rift.h>
-#include </home/bbpdneu1/software/plugin/include/temp/lithosphere_rift.h>
+#include <comp/lithosphere_rift.h>
+#include <temp/lithosphere_rift.h>
 #include <aspect/utilities.h>
 #include <aspect/geometry_model/box.h>
 #include <aspect/boundary_temperature/interface.h>
@@ -278,7 +278,7 @@ namespace aspect
 
           // To obtain the radioactive heating rate in W/kg, we divide the volumetric heating rate by density
           AssertThrow(heat_productivities.size() == 3 && densities.size() == 3 && conductivities.size() == 3,
-                      ExcMessage("The entries for density, conductivity and heat production do not match with the expected number of layers (3)."))
+                      ExcMessage("The entries for density, conductivity and heat production do not match with the expected number of layers (3)."));
 
           for (unsigned int i = 0; i<3; ++i)
             heat_productivities[i] /= densities[i];

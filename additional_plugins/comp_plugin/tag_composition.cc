@@ -39,7 +39,11 @@ namespace aspect
                        ExcMessage ("This refinement criterion can not be used when no "
                                    "compositional fields are active!"));
 
-          QGauss<dim> quadrature (this->get_fe().base_element(this->introspection().base_elements.compositional_fields).degree+1);
+          // ASPECT 3.x: introspection().base_elements.compositional_fields is now a
+          // std::vector<unsigned int> (was a single unsigned int in 2.x). Index [0]
+          // to get the base element of the first compositional field, matching how
+          // ASPECT core uses it (e.g. source/simulator/introspection.cc).
+          QGauss<dim> quadrature (this->get_fe().base_element(this->introspection().base_elements.compositional_fields[0]).degree+1);
 
           FEValues<dim> fe_values (this->get_mapping(),
                                    this->get_fe(),

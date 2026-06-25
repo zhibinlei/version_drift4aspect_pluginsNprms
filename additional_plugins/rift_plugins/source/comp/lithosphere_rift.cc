@@ -19,8 +19,8 @@
 */
 
 
-#include </home/bbpdneu1/software/plugin/include/comp/lithosphere_rift.h>
-#include </home/bbpdneu1/software/plugin/include/temp/lithosphere_rift.h>
+#include <comp/lithosphere_rift.h>
+#include <temp/lithosphere_rift.h>
 #include <aspect/geometry_model/box.h>
 #include <aspect/utilities.h>
 
