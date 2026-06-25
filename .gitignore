@@ -1,0 +1,28 @@
+# ---- Build artifacts (regenerable; never commit) ----
+build/
+**/build/
+*.so
+*.o
+*.a
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# ---- Run outputs / logs (regenerable) ----
+testrun/
+output/
+*.log
+
+# ---- Large media / paper supplements (keep out of source repo) ----
+*.mp4
+
+# ---- Windows / WSL junk ----
+*:Zone.Identifier
+*Zone.Identifier
+*副本*
+
+# ---- Editor / OS noise ----
+.DS_Store
+*~
+*.swp
