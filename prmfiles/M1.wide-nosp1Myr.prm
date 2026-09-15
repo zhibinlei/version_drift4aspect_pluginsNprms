@@ -149,7 +149,7 @@ end
 
 # Fix only top to sediment so any deepening of basement is filled with sediment.
 subsection Boundary composition model
-  set Model name = initial composition
+  set List of model names = initial composition   # ASPECT main >= 2026-07-26: 'Model name' removed here
   set Fixed composition boundary indicators = bottom
 end
 
