@@ -360,13 +360,16 @@ subsection Mesh refinement
   subsection Minimum refinement function
     set Coordinate system   = cartesian
     set Variable names      = x,y
-    set Function expression = if( x>=125e3 && x<=325e3 && y>=180e3, 5, if(y>199.9e3, 4, 0))
+    # ASPECT >= 2.4 evaluates this function at the cell center, not at the cell vertices (68b2cde41).
+    # The published 'y>199.9e3' (cells touching the surface) never holds for a center, so the surface
+    # coarsened to level 0 and FastScape aborted ("mesh is missing data"). 'y>199e3' keeps the top row at level 4.
+    set Function expression = if( x>=125e3 && x<=325e3 && y>=180e3, 5, if(y>199e3, 4, 0))
   end
 
   subsection Maximum refinement function
     set Coordinate system   = cartesian
     set Variable names      = x,y
-    set Function expression = if( x>=125e3 && x<=325e3 && y>=180e3, 5, if(y>199.9e3, 4, 0))
+    set Function expression = if( x>=125e3 && x<=325e3 && y>=180e3, 5, if(y>199e3, 4, 0))
   end
 
 
