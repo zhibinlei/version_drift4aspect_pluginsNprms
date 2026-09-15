@@ -53,6 +53,10 @@ namespace aspect
       //AssertThrow((dynamic_cast<MaterialModel::ViscoPlasticStrain<dim> *> (const_cast<MaterialModel::Interface<dim> *>(&this->get_material_model()))) != 0,
       AssertThrow((dynamic_cast<MaterialModel::ViscoPlastic<dim> *> (const_cast<MaterialModel::Interface<dim> *>(&this->get_material_model()))) != 0,
                   ExcMessage("The lithosphere with rift initial temperature plugin requires the viscoplastic material model plugin."));
+
+      // Keep the initial composition manager alive beyond the first time step
+      // (see the documentation of this member variable).
+      initial_composition_manager = this->get_initial_composition_manager_pointer();
     }
 
 
@@ -70,14 +74,18 @@ namespace aspect
       double distance_to_rift_axis = 1e23;
       Point<dim-1> surface_position;
       std::pair<double, unsigned int> distance_to_L_polygon;
-      const std::list<std::unique_ptr<InitialComposition::Interface<dim> > > & initial_composition_objects = this->get_initial_composition_manager().get_active_initial_composition_conditions();
+      bool found_lithosphere_rift = false;
+      const std::list<std::unique_ptr<InitialComposition::Interface<dim> > > & initial_composition_objects = initial_composition_manager->get_active_initial_composition_conditions();
       for (typename std::list<std::unique_ptr<InitialComposition::Interface<dim> > >::const_iterator it = initial_composition_objects.begin(); it != initial_composition_objects.end(); ++it)
         if ( InitialComposition::LithosphereRift<dim> *ic = dynamic_cast<InitialComposition::LithosphereRift<dim> *> ((*it).get()))
           {
             surface_position = ic->surface_position(position, cartesian_geometry);
             distance_to_rift_axis = ic->distance_to_rift(surface_position);
             distance_to_L_polygon = ic->distance_to_polygon(surface_position);
+            found_lithosphere_rift = true;
           }
+      AssertThrow(found_lithosphere_rift,
+                  ExcMessage("The lithosphere with rift initial temperature plugin requires the lithosphere with rift initial composition plugin."));
 
       // Compute the local thickness of the upper crust, lower crust and mantle part of the lithosphere
       // based on the distance from the rift axis.

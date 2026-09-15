@@ -24,6 +24,7 @@
 #define _aspect_initial_temperature_lithosphere_rift_h
 
 #include <aspect/initial_temperature/interface.h>
+#include <aspect/initial_composition/interface.h>
 #include <aspect/simulator_access.h>
 
 namespace aspect
@@ -144,6 +145,16 @@ namespace aspect
          */
         bool use_compensation_depth;
         double compensation_depth;
+
+        /**
+         * The initial composition manager, which owns the lithosphere with rift
+         * initial composition plugin that provides the rift and polygon geometry.
+         * Since ASPECT 2.5 the Simulator releases this manager after the first
+         * time step, but initial_temperature() is still called afterwards, e.g.
+         * by the 'initial temperature' boundary temperature plugin. Holding our
+         * own shared pointer keeps the manager alive.
+         */
+        std::shared_ptr<const InitialComposition::Manager<dim>> initial_composition_manager;
     };
   }
 }

@@ -106,6 +106,17 @@ namespace aspect
 
 
     template <int dim>
+    void
+    LithosphereRift<dim>::
+    set_initial_composition_plugin (const std::shared_ptr<const InitialComposition::Manager<dim>> &manager,
+                                    const InitialComposition::LithosphereRift<dim> &plugin)
+    {
+      initial_composition_manager = manager;
+      initial_composition_rift = &plugin;
+    }
+
+
+    template <int dim>
     double
     LithosphereRift<dim>::
     value (const Point<dim-1> &position) const
@@ -116,17 +127,13 @@ namespace aspect
       for (unsigned int d=0; d<dim-1; ++d)
         surface_position[d] = position[d];
 
-      // Get the distance to the line segments along a path parallel to the surface
-      double distance_to_rift_axis = 1e23;
-      std::pair<double,unsigned int> distance_to_L_polygon;
-     // const std::list<std::unique_ptr<InitialComposition::Interface<dim> > > initial_composition_objects = this->get_initial_composition_manager().get_active_initial_composition_conditions();
-      const std::list<std::unique_ptr<InitialComposition::Interface<dim> > > & initial_composition_objects = this->get_initial_composition_manager().get_active_initial_composition_conditions();
-      for (typename std::list<std::unique_ptr<InitialComposition::Interface<dim> > >::const_iterator it = initial_composition_objects.begin(); it != initial_composition_objects.end(); ++it)
-        if ( InitialComposition::LithosphereRift<dim> *ic = dynamic_cast<InitialComposition::LithosphereRift<dim> *> ((*it).get()))
-          {
-            distance_to_rift_axis = ic->distance_to_rift(surface_position);
-            distance_to_L_polygon = ic->distance_to_polygon(surface_position);
-          }
+      // Get the distance to the line segments along a path parallel to the surface.
+      // Do not look up the composition plugin through get_initial_composition_manager():
+      // since ASPECT 2.5 that manager is released after the first time step.
+      AssertThrow(initial_composition_rift != nullptr,
+                  ExcMessage("The lithosphere with rift initial topography plugin requires the lithosphere with rift initial composition plugin."));
+      const double distance_to_rift_axis = initial_composition_rift->distance_to_rift(surface_position);
+      const std::pair<double,unsigned int> distance_to_L_polygon = initial_composition_rift->distance_to_polygon(surface_position);
 
       // Compute the topography based on distance to the rift and distance to the polygon
       std::vector<double> local_thicknesses(3);

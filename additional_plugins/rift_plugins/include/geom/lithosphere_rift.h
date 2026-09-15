@@ -23,10 +23,16 @@
 #define _aspect_geometry_model__initial_topography_lithosphere_rift_h
 
 #include <aspect/geometry_model/initial_topography_model/interface.h>
+#include <aspect/initial_composition/interface.h>
 
 
 namespace aspect
 {
+  namespace InitialComposition
+  {
+    template <int dim> class LithosphereRift;
+  }
+
   namespace InitialTopographyModel
   {
     using namespace dealii;
@@ -74,7 +80,28 @@ namespace aspect
         void
         parse_parameters (ParameterHandler &prm);
 
+        /**
+         * Give this plugin access to the lithosphere with rift initial
+         * composition plugin, which holds the rift axis and polygon geometry
+         * that value() needs. This function is called by that plugin's
+         * initialize().
+         */
+        void
+        set_initial_composition_plugin (const std::shared_ptr<const InitialComposition::Manager<dim>> &manager,
+                                        const InitialComposition::LithosphereRift<dim> &plugin);
+
       private:
+        /**
+         * The initial composition manager and the lithosphere with rift
+         * initial composition plugin it owns. Since ASPECT 2.5 the Simulator
+         * releases the initial composition manager after the first time step
+         * (and right away when resuming from a checkpoint), but value() is
+         * called throughout the model run, e.g. by GeometryModel::Box::depth().
+         * Holding a shared pointer to the manager keeps the plugin alive.
+         */
+        std::shared_ptr<const InitialComposition::Manager<dim>> initial_composition_manager;
+        const InitialComposition::LithosphereRift<dim> *initial_composition_rift = nullptr;
+
         /**
          * The standard deviation of the Gaussian amplitude of the lithospheric thicknesses
          * with distance from the rift axis.

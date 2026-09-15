@@ -21,6 +21,7 @@
 
 #include <comp/lithosphere_rift.h>
 #include <temp/lithosphere_rift.h>
+#include <geom/lithosphere_rift.h>
 #include <aspect/geometry_model/box.h>
 #include <aspect/utilities.h>
 
@@ -38,6 +39,15 @@ namespace aspect
       const std::vector<std::string> active_initial_temperature_models = this->get_initial_temperature_manager().get_active_initial_temperature_names();
       AssertThrow(find(active_initial_temperature_models.begin(),active_initial_temperature_models.end(), "lithosphere with rift") != active_initial_temperature_models.end(),
                   ExcMessage("The lithosphere with rift initial composition plugin requires the lithosphere with rift initial temperature plugin."));
+
+      // The lithosphere with rift initial topography plugin evaluates this plugin's rift and
+      // polygon geometry throughout the model run. It is initialized before the initial
+      // composition manager exists, so hand it a shared pointer to that manager (which owns
+      // this plugin) here; the Simulator releases its own pointer after the first time step.
+      if (const InitialTopographyModel::LithosphereRift<dim> *topography
+          = dynamic_cast<const InitialTopographyModel::LithosphereRift<dim> *>(&this->get_initial_topography_model()))
+        const_cast<InitialTopographyModel::LithosphereRift<dim> *>(topography)
+        ->set_initial_composition_plugin(this->get_initial_composition_manager_pointer(), *this);
     }
 
     template <int dim>
