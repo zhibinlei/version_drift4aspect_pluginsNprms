@@ -57,11 +57,14 @@ readme.txt            # original v1.0 study readme (kept verbatim)
   several time steps, and checkpoint + resume.
 - ✅ FastScape 2.x→3.x parameter drift documented with source citations in
   `prmfiles/version_drift_refs/README_version_drift_evidence.md`.
-- ✅ `M1.wide-nosp1Myr.prm` ported; it validates on 3.1.0-pre at `2269666ef` and on
-  current `main` (`efe7fc017`), which removed `Model name` from the boundary
-  composition model (branch `v1.2-m1-prm-aspect-main`).
-- ⏳ The remaining 12 published `.prm` files still need the same parameter
-  remapping (later rounds).
+- ✅ `M1.wide-nosp1Myr.prm` ported (branch `v1.2-m1-prm-aspect-main`). It validates on
+  3.1.0-pre at `2269666ef` and on current `main` (`efe7fc017`), which removed `Model name`
+  from the boundary composition model. Its surface refinement condition is adapted to
+  ASPECT ≥ 2.4, which evaluates the minimum refinement function at cell centers instead
+  of vertices (`y>199.9e3` → `y>199e3`; otherwise the surface coarsens and FastScape aborts
+  at timestep 1). The full-resolution 30 Myr M1 runs on current `main` (BSCC-T6, 96 ranks).
+- ⏳ The remaining 12 published `.prm` files still need the same parameter remapping,
+  including the `Model name` and surface refinement changes above (later rounds).
 
 **Reproducibility caveat:** FastScape `v2.9.0dev` here vs. commit `18f2588` in the
 paper — parameter names map cleanly and values are preserved, but marine/erosional
