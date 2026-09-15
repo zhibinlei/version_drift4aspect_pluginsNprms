@@ -25,7 +25,7 @@ Every commit after it is one reviewable change with a rationale in its message.
 
 | Component | Original (paper / v1.0) | Currently testing against |
 |-----------|-------------------------|---------------------------|
-| **ASPECT** | `Djneu/aspect` branch `fault_analysis` (~2.3.0-pre), following Neuharth et al. (2022) — <https://github.com/Djneu/aspect/tree/fault_analysis> | `geodynamics/aspect` branch `main`, **VERSION 3.1.0-pre**, commit `2269666ef` (2026-06-16) — <https://github.com/geodynamics/aspect> |
+| **ASPECT** | `Djneu/aspect` branch `fault_analysis` (~2.3.0-pre), following Neuharth et al. (2022) — <https://github.com/Djneu/aspect/tree/fault_analysis> | `geodynamics/aspect` branch `main`, **VERSION 3.1.0-pre**, commit `efe7fc017` (2026-09-14); first ported against `2269666ef` (2026-06-16) — <https://github.com/geodynamics/aspect> |
 | **FastScape** | `fastscape-lem/fastscapelib-fortran` commit `18f2588` | `Djneu/fastscapelib-fortran` branch `coupling_dev`, commit `887e3ea` (2024-10-15), **fastscapelib v2.9.0dev** — <https://github.com/Djneu/fastscapelib-fortran> |
 | **deal.II** | 9.2.0 | 9.7.0 |
 | **Plugins** | Written by Anne Glerum (Neuharth et al., 2022): LAB perturbation, plastic-strain noise, composition-based mesh refinement | Same plugins, ported (see commits) |
@@ -50,9 +50,16 @@ readme.txt            # original v1.0 study readme (kept verbatim)
 ## Port status
 
 - ✅ Plugins compile and load on ASPECT 3.1.0-pre (API + relative build paths).
+- ✅ Plugins no longer crash after timestep 0 on ASPECT ≥ 2.5 (ISSUE-001, branch
+  `v1.1-fix-ic-manager-lifetime`): they keep their own pointer to the initial
+  composition manager, which the Simulator releases after the first time step.
+  Checked on a coarse M1 variant: timestep-0 results identical to before the fix,
+  several time steps, and checkpoint + resume.
 - ✅ FastScape 2.x→3.x parameter drift documented with source citations in
   `prmfiles/version_drift_refs/README_version_drift_evidence.md`.
-- ✅ `M1.wide-nosp1Myr.prm` ported and running on 3.1.0-pre.
+- ✅ `M1.wide-nosp1Myr.prm` ported; it validates on 3.1.0-pre at `2269666ef` and on
+  current `main` (`efe7fc017`), which removed `Model name` from the boundary
+  composition model (branch `v1.2-m1-prm-aspect-main`).
 - ⏳ The remaining 12 published `.prm` files still need the same parameter
   remapping (later rounds).
 
