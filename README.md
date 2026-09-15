@@ -49,6 +49,8 @@ readme.txt            # original v1.0 study readme (kept verbatim)
 
 ## Port status
 
+Per-branch notes (tested versions, what was adapted and why): [`PORT_NOTES.md`](PORT_NOTES.md).
+
 - ✅ Plugins compile and load on ASPECT 3.1.0-pre (API + relative build paths).
 - ✅ Plugins no longer crash after timestep 0 on ASPECT ≥ 2.5 (ISSUE-001, branch
   `v1.1-fix-ic-manager-lifetime`): they keep their own pointer to the initial

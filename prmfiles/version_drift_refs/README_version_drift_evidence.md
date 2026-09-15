@@ -24,8 +24,14 @@ under `aspect/tests/` and `aspect/cookbooks/` on this machine (ASPECT 3.1.0-pre,
 |13 | Visco Plastic `Reference temperature` + `Reference viscosity` | REMOVED              | NOT declared in `source/material_model/visco_plastic.cc` (grep empty) | —                |
 |14 | Particles all under `Postprocess/Particles` | generator/properties → top-level `subsection Particles`; `Number of particles` → Generator/Uniform box; only output keys stay under Postprocess | `source/particle/...` | `ref_field_types_and_particles.prm:322` |
 |15 | Visualization `viscosity`, `density` as standalone vars | emitted via `material properties` plugin (`set List of material properties = viscosity, density`) | `source/postprocess/visualization/material_properties.cc` | `tests/prescribed_field.prm` |
+|16 | `Boundary composition model` / `set Model name = initial composition` | `set List of model names = initial composition` | removed on `main` (`422471492`, 2026-07-26; changelog `20260807_glerum`) | — |
+|17 | Minimum refinement function `if(y>199.9e3, 4, 0)` (surface cells) | `if(y>199e3, 4, 0)` | behaviour change, not a rename: evaluated at the cell center since ASPECT 2.4 (`68b2cde41`), at the vertices before | — |
 
 ## Notes
+- **#16, #17** were found when the full-resolution M1 first ran past timestep 0 on current
+  `main` (`efe7fc017`), after the plugin fix in branch v1.1; see `PORT_NOTES.md` (v1.2). #17
+  matters for all 13 prm files: with the old condition the surface coarsens and FastScape
+  aborts at timestep 1 ("The FastScape mesh is missing data").
 - **#10 (Silt fraction):** the original `Sand-shale ratio = 1` means a 1:1 sand:shale mix. The 3.x
   parameter `Silt fraction` is defined as silt / (sand + silt), so 1:1 → 0.5. Physically equivalent.
 - **#12 (`sediment_age` → `generic`):** FastScape asserts the `sediment_age` field is NOT a
